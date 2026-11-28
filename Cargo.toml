@@ -1,0 +1,11 @@
+[package]
+name = "adventofcode-2026"
+version = "0.1.0"
+edition = "2024"
+authors = ["François Perron <fperron@gmail.com>"]
+description = "Advent of code 2026"
+license = "MIT"
+
+[dependencies]
+ureq = "3.5.2"
+itertools = "0.15.0"
