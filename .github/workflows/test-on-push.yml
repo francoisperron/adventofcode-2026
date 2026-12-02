@@ -6,29 +6,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Cache daily input
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
-          key: ${{ runner.os }}-input-${{ hashFiles('./.input/**') }}
-          path: './.input'
+          path: ./.input
+          key: ${{ runner.os }}-aoc-input-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-aoc-input-
 
       - name: Install Rust toolchain
-        uses: actions-rust-lang/setup-rust-toolchain@v1
+        uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
-          toolchain: stable
           components: clippy, rustfmt
-          cache: true
 
       - name: Lint
-        run: |
-          cargo clippy -- -Dwarnings
+        run: cargo clippy -- -Dwarnings
 
       - name: Format check
-        run: |
-          cargo fmt --check
+        run: cargo fmt --check
 
       - name: Test
-        run: |
-          AOC_SESSION=${{ secrets.AOC_SESSION }} cargo test --release --quiet
+        env:
+          AOC_SESSION: ${{ secrets.AOC_SESSION }}
+        run: cargo test --release --quiet
