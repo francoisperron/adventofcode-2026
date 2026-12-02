@@ -42,7 +42,7 @@ fn cache_or_get_daily_input(day: u32) -> Result<DailyInput, Box<dyn Error>> {
 fn get_daily_input(day: u32) -> Result<String, Box<dyn Error>> {
     let session = env::var("AOC_SESSION")?;
 
-    let mut response = ureq::get(&format!("https://adventofcode.com/2025/day/{}/input", day))
+    let mut response = ureq::get(&format!("https://adventofcode.com/2026/day/{}/input", day))
         .header("Cookie", &format!("session={}", session))
         .call()?;
 
