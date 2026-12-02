@@ -1,6 +1,8 @@
 use itertools::Itertools;
+
 fn part1(input: &str) -> usize {
-    input.lines()
+    input
+        .lines()
         .counts()
         .into_iter()
         .k_largest_by_key(3, |&(_, count)| count)
@@ -9,14 +11,14 @@ fn part1(input: &str) -> usize {
 }
 
 fn part2(input: &str) -> usize {
-    input.lines()
+    input
+        .lines()
         .counts()
         .into_iter()
         .k_smallest_by_key(3, |&(_, count)| count)
         .map(|(id, _)| id.parse::<usize>().unwrap())
         .product()
 }
-
 
 #[cfg(test)]
 mod tests {
