@@ -1,28 +1,23 @@
 use itertools::Itertools;
 use std::cmp::Reverse;
 
-fn part1(input: &str) -> usize {
-    let waypoints = "roygbv";
-    let waypoints_length = waypoints.len();
-    let start = 0;
+const WAYPOINTS: &str = "roygbv";
+const START: usize = 0;
 
+fn part1(input: &str) -> usize {
     input
         .chars()
-        .map(|c| waypoints.find(c).unwrap())
-        .fold((0, start), |(steps, pos), cur| if pos < cur { (steps + cur - pos, cur) } else { (steps + waypoints_length + cur - pos, cur) })
+        .map(|c| WAYPOINTS.find(c).unwrap())
+        .fold((0, START), |(steps, pos), cur| if pos < cur { (steps + cur - pos, cur) } else { (steps + WAYPOINTS.len() + cur - pos, cur) })
         .0
 }
 
 fn part2(input: &str) -> usize {
-    let waypoints = "roygbv";
-    let waypoints_length = waypoints.len();
-    let start = 0;
-
     input
         .chars()
-        .map(|c| waypoints.find(c).unwrap())
-        .sorted_by_key(|&i| (i != start, Reverse(i)))
-        .fold((0, start), |(steps, pos), cur| if pos < cur { (steps + cur - pos, cur) } else { (steps + waypoints_length + cur - pos, cur) })
+        .map(|c| WAYPOINTS.find(c).unwrap())
+        .sorted_by_key(|&i| (i != START, Reverse(i)))
+        .fold((0, START), |(steps, pos), cur| if pos < cur { (steps + cur - pos, cur) } else { (steps + WAYPOINTS.len() + cur - pos, cur) })
         .0
 }
 
