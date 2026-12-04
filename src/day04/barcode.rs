@@ -1,29 +1,29 @@
-pub struct Barcodes(Vec<Barcode>);
+pub struct Barcodes<'a>(Vec<Barcode<'a>>);
 
-impl From<&str> for Barcodes {
-    fn from(input: &str) -> Self {
+impl<'a> From<&'a str> for Barcodes<'a> {
+    fn from(input: &'a str) -> Self {
         let barcodes = input.lines().map(Barcode::from).collect();
         Barcodes(barcodes)
     }
 }
 
-impl Barcodes {
+impl Barcodes<'_> {
     pub fn required_instructions(&self) -> usize {
         self.0.iter().map(|barcode| barcode.required_instructions()).sum()
     }
 }
 
-pub struct Barcode(String);
+pub struct Barcode<'a>(&'a [u8]);
 
-impl From<&str> for Barcode {
-    fn from(input: &str) -> Self {
-        Barcode(input.to_string())
+impl<'a> From<&'a str> for Barcode<'a> {
+    fn from(input: &'a str) -> Self {
+        Barcode(input.as_bytes())
     }
 }
 
-impl Barcode {
+impl Barcode<'_> {
     pub fn required_instructions(&self) -> usize {
-        let bytes = self.0.as_bytes();
+        let bytes = self.0;
         (1..bytes.len())
             .find(|&len| {
                 (0..len).all(|offset| {
