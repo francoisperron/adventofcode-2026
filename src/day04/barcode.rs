@@ -22,7 +22,7 @@ impl From<&str> for Barcode {
 }
 
 impl Barcode {
-    fn required_instructions(&self) -> usize {
+    pub fn required_instructions(&self) -> usize {
         let bytes = self.0.as_bytes();
         (1..bytes.len())
             .find(|&len| {
@@ -47,5 +47,6 @@ mod tests {
         assert_eq!(Barcode::from("??bg?v??").required_instructions(), 4);
         assert_eq!(Barcode::from("??b?????").required_instructions(), 1);
         assert_eq!(Barcode::from("???").required_instructions(), 1);
+        assert_eq!(Barcode::from("rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r").required_instructions(), 16);
     }
 }
