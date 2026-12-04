@@ -33,6 +33,10 @@ impl Grid {
         self.elements.insert(*position, element);
     }
 
+    pub fn is_element_at_a(&self, position: &Position, element: char) -> bool {
+        self.element_at(position) == &element
+    }
+
     pub fn position_of(&self, element: char) -> Option<Position> {
         self.elements.iter().find(|&(_, &v)| v == element).map(|(position, _)| *position)
     }
@@ -118,6 +122,16 @@ mod tests {
         assert_eq!(grid.element_at(&Position::new(1, 0)), &'b');
         assert_eq!(grid.element_at(&Position::new(0, 1)), &'c');
         assert_eq!(grid.element_at(&Position::new(1, 1)), &'d');
+    }
+
+    #[test]
+    fn checks_if_element_at_has_value() {
+        let grid = Grid::from("ab\ncd");
+
+        assert!(grid.is_element_at_a(&Position::new(0, 0), 'a'));
+        assert!(grid.is_element_at_a(&Position::new(1, 0), 'b'));
+        assert!(grid.is_element_at_a(&Position::new(0, 1), 'c'));
+        assert!(grid.is_element_at_a(&Position::new(1, 1), 'd'));
     }
 
     #[test]

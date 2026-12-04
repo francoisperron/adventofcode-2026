@@ -1,52 +1,32 @@
 use crate::toolbox::{Grid, Position};
 
 fn count_squares(input: &str) -> usize {
+    let on_the_same_line = |side: &Position| side.y == 0;
+    count_squares_with(input, on_the_same_line)
+}
+
+fn count_rotated_squares(input: &str) -> usize {
+    let all_sides = |_: &Position| true;
+    count_squares_with(input, all_sides)
+}
+
+fn count_squares_with(input: &str, is_allowed: impl Fn(&Position) -> bool) -> usize {
     let grid = Grid::from(input);
     let trees: Vec<_> = grid.positions_of('#').collect();
 
     trees
         .iter()
-        .map(|first| {
-            trees
-                .iter()
-                .filter(|second| {
-                    if second.y != first.y || second.x <= first.x {
-                        return false;
-                    }
-                    let bottom_y = first.y + second.x - first.x;
-                    let third = Position::new(first.x, bottom_y);
-                    let fourth = &Position::new(second.x, bottom_y);
-                    *grid.element_at(&third) == '#' && *grid.element_at(fourth) == '#'
-                })
-                .count()
+        .flat_map(|&first| trees.iter().map(move |&second| (first, second)))
+        .filter(|&(first, second)| {
+            let side = second - first;
+            let adjacent_side = Position::new(-side.y, side.x);
+
+            let third = first + adjacent_side;
+            let fourth = second + adjacent_side;
+
+            side.x > 0 && side.y >= 0 && is_allowed(&side) && grid.is_element_at_a(&third, '#') && grid.is_element_at_a(&fourth, '#')
         })
-        .sum()
-}
-
-fn count_rotated_squares(input: &str) -> usize {
-    let grid = Grid::from(input);
-    let trees: Vec<_> = grid.positions_of('#').collect();
-
-    let sides: usize = trees
-        .iter()
-        .map(|first| {
-            trees
-                .iter()
-                .filter(|second| {
-                    let dx = second.x - first.x;
-                    let dy = second.y - first.y;
-                    if dx == 0 && dy == 0 {
-                        return false;
-                    }
-                    let third = Position::new(second.x - dy, second.y + dx);
-                    let fourth = Position::new(first.x - dy, first.y + dx);
-                    *grid.element_at(&third) == '#' && *grid.element_at(&fourth) == '#'
-                })
-                .count()
-        })
-        .sum();
-
-    sides / 4
+        .count()
 }
 
 #[cfg(test)]
