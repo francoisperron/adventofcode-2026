@@ -17,6 +17,26 @@ impl Buttons {
             .unique()
             .sum()
     }
+
+    pub fn sum_numbers_after_any_number_of_buttons_press(&self) -> usize {
+        const MAX: usize = 9999;
+        let mut seen = vec![false; MAX + 1];
+
+        let mut stack = vec![0];
+        seen[0] = true;
+
+        while let Some(value) = stack.pop() {
+            for button in &self.0 {
+                let next_value = button.press(value);
+                if next_value <= MAX && !seen[next_value] {
+                    seen[next_value] = true;
+                    stack.push(next_value);
+                }
+            }
+        }
+
+        (0..=MAX).filter(|&v| seen[v]).sum()
+    }
 }
 
 impl From<&str> for Buttons {

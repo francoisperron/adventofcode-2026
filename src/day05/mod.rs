@@ -13,6 +13,11 @@ fn part1(input: &str) -> usize {
     buttons.sum_numbers_after_n_buttons_press(3)
 }
 
+fn part2(input: &str) -> usize {
+    let buttons = Buttons::from(input);
+    buttons.sum_numbers_after_any_number_of_buttons_press()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -27,6 +32,17 @@ mod tests {
     fn solves_part1() {
         let input = DailyInput::get(5);
         assert_eq!(part1(&input), 20445);
+    }
+
+    #[test]
+    fn solves_part2_example() {
+        assert_eq!(part2(EXAMPLE), 35332647);
+    }
+
+    #[test]
+    fn solves_part2() {
+        let input = DailyInput::get(5);
+        assert_eq!(part2(&input), 40091834);
     }
 
     const EXAMPLE: &str = "[9] [*9] [/2] [1->9] [oct] [bksp]";
