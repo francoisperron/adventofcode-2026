@@ -11,5 +11,8 @@ pub use direction::Direction;
 mod grid;
 pub use grid::Grid;
 
+mod algo;
+pub use algo::bfs;
+
 mod xy;
 // pub use xy::XY;
