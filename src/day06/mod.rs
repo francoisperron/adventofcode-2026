@@ -1,7 +1,7 @@
-use crate::day06::connections::Lights;
+use crate::day06::lights::Lights;
 use crate::toolbox::Position;
 
-mod connections;
+mod lights;
 
 fn part1(input: &str) -> usize {
     Lights::from(input).middle_light_id()
