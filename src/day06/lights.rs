@@ -48,15 +48,16 @@ impl Lights {
         let da = bfs(&self.grid, [corner]);
 
         let adjacent_corner = *corners.iter().filter(|&&c| c != corner).min_by_key(|&&c| da[&c]).unwrap();
-        let width = da[&adjacent_corner];
         let db = bfs(&self.grid, [adjacent_corner]);
+
+        let width = da[&adjacent_corner];
 
         self.grid
             .keys()
             .map(|&id| {
-                let x = (da[&id] + width - db[&id]) / 2;
+                let x = (da[&id] - db[&id] + width) / 2;
                 let y = (da[&id] + db[&id] - width) / 2;
-                (id, Position::new(x as isize, y as isize))
+                (id, Position::from_usize(x, y))
             })
             .collect()
     }

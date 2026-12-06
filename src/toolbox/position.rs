@@ -13,6 +13,10 @@ impl Position {
         Position { x, y }
     }
 
+    pub fn from_usize(x: usize, y: usize) -> Position {
+        Position { x: x as isize, y: y as isize }
+    }
+
     pub fn from(input: &str) -> Position {
         let (x, y) = input.split(',').map(|part| part.parse::<isize>().unwrap()).collect_tuple().unwrap();
         Position { x, y }
