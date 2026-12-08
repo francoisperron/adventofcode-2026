@@ -1,6 +1,6 @@
+use crate::day07::equations::{Equations, along, int, var};
 use crate::day07::instruction::Instruction;
 use crate::toolbox::Position;
-use std::collections::HashMap;
 
 pub struct InstructionFrom {
     other_name: String,
@@ -20,15 +20,16 @@ impl InstructionFrom {
 }
 
 impl Instruction for InstructionFrom {
-    fn position(&self, state: &HashMap<String, Box<dyn Instruction>>) -> Position {
-        let other_position = state.get(&self.other_name).unwrap().position(state);
-        other_position + self.other_position
+    fn constrain(&self, name: &str, equations: &Equations) {
+        // name - other = offset
+        equations.assert(|a| (var(name, a) - var(&self.other_name, a)).eq(int(along(self.other_position, a))));
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::day07::instruction_at::InstructionAt;
 
     #[test]
     fn create_from_input() {
@@ -39,11 +40,10 @@ mod tests {
     }
 
     #[test]
-    fn calculates_position_from_other() {
-        let input = "SHOVEL is -5,+5 from A\nA is at 10,20";
-        let instructions: HashMap<String, Box<dyn Instruction>> = input.lines().map(<dyn Instruction>::from).collect();
-
-        let instruction = instructions.get("SHOVEL").unwrap();
-        assert_eq!(instruction.position(&instructions), Position::new(5, 25));
+    fn constrains_position() {
+        let equations = Equations::new();
+        InstructionAt::from("at 10,20").constrain("A", &equations);
+        InstructionFrom::from("-5,+5 from A").constrain("SHOVEL", &equations);
+        assert_eq!(equations.position_of("SHOVEL"), Position::new(5, 25));
     }
 }

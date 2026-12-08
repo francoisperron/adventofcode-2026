@@ -1,6 +1,6 @@
+use crate::day07::equations::{Equations, along, int, var};
 use crate::day07::instruction::Instruction;
 use crate::toolbox::Position;
-use std::collections::HashMap;
 
 #[derive(Debug, PartialEq)]
 pub struct InstructionAt {
@@ -19,8 +19,9 @@ impl InstructionAt {
 }
 
 impl Instruction for InstructionAt {
-    fn position(&self, _state: &HashMap<String, Box<dyn Instruction>>) -> Position {
-        self.position
+    fn constrain(&self, name: &str, equations: &Equations) {
+        // name = position
+        equations.assert(|a| var(name, a).eq(int(along(self.position, a))));
     }
 }
 
@@ -35,8 +36,9 @@ mod tests {
     }
 
     #[test]
-    fn gives_its_position() {
-        let instruction = InstructionAt::from("at 1,2");
-        assert_eq!(instruction.position(&mut Default::default()), Position::new(1, 2));
+    fn constrains_position() {
+        let equations = Equations::new();
+        InstructionAt::from("at 1,2").constrain("A", &equations);
+        assert_eq!(equations.position_of("A"), Position::new(1, 2));
     }
 }

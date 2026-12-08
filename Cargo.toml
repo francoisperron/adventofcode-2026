@@ -9,3 +9,4 @@ license = "MIT"
 [dependencies]
 ureq = "3.5.2"
 itertools = "0.15.0"
+z3 = { version = "0.25.0", features = ["bundled"] }

@@ -1,16 +1,25 @@
+mod equations;
 mod instruction;
 mod instruction_at;
 mod instruction_between;
 mod instruction_from;
 
+use crate::day07::equations::Equations;
 use crate::day07::instruction::Instruction;
 use crate::toolbox::Position;
-use std::collections::HashMap;
+
+fn solve(input: &str, target: &str) -> Position {
+    let equations = Equations::new();
+    input.lines().for_each(|line| <dyn Instruction>::apply(line, &equations));
+    equations.position_of(target)
+}
 
 fn part1(input: &str) -> Position {
-    let instructions: HashMap<String, Box<dyn Instruction>> = input.lines().map(<dyn Instruction>::from).collect();
-    let shovel = instructions.get("SHOVEL").unwrap();
-    shovel.position(&instructions)
+    solve(input, "SHOVEL")
+}
+
+fn part2(input: &str) -> Position {
+    solve(input, "X")
 }
 
 #[cfg(test)]
@@ -43,6 +52,17 @@ mod tests {
     fn solves_part1() {
         let input = DailyInput::get(7);
         assert_eq!(part1(&input), Position::new(19154, 14022));
+    }
+
+    #[test]
+    fn solves_part2_with_linear_equations() {
+        assert_eq!(part1("A is at 0,0\nA is between SHOVEL and X\nSHOVEL is 10,10 from X"), Position::new(5, 5));
+    }
+
+    #[test]
+    fn solves_part2() {
+        let input = DailyInput::get(7);
+        assert_eq!(part2(&input), Position::new(11472, 12765));
     }
 
     const EXAMPLE: &str = "A is at 10606,13707

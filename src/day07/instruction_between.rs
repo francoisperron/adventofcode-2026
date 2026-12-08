@@ -1,6 +1,5 @@
+use crate::day07::equations::{Equations, int, var};
 use crate::day07::instruction::Instruction;
-use crate::toolbox::Position;
-use std::collections::HashMap;
 
 pub struct InstructionBetween {
     other_a: String,
@@ -18,16 +17,17 @@ impl InstructionBetween {
 }
 
 impl Instruction for InstructionBetween {
-    fn position(&self, state: &HashMap<String, Box<dyn Instruction>>) -> Position {
-        let other_a_position = state.get(&self.other_a).unwrap().position(state);
-        let other_b_position = state.get(&self.other_b).unwrap().position(state);
-        Position::new((other_a_position.x + other_b_position.x) / 2, (other_a_position.y + other_b_position.y) / 2)
+    fn constrain(&self, name: &str, equations: &Equations) {
+        // 2 * name - a - b = 0
+        equations.assert(|a| (var(name, a) * int(2) - var(&self.other_a, a) - var(&self.other_b, a)).eq(int(0)));
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::day07::instruction_at::InstructionAt;
+    use crate::toolbox::Position;
 
     #[test]
     fn creates_from_input() {
@@ -37,11 +37,11 @@ mod tests {
     }
 
     #[test]
-    fn calculates_position_between() {
-        let input = "SHOVEL is between A and B\nA is at 9960,13817\nB is at 10410,13777";
-        let instructions: HashMap<String, Box<dyn Instruction>> = input.lines().map(<dyn Instruction>::from).collect();
-
-        let instruction = instructions.get("SHOVEL").unwrap();
-        assert_eq!(instruction.position(&instructions), Position::new(10185, 13797));
+    fn constrains_position() {
+        let equations = Equations::new();
+        InstructionAt::from("at 0,0").constrain("A", &equations);
+        InstructionAt::from("at 10,20").constrain("B", &equations);
+        InstructionBetween::from("between A and B").constrain("SHOVEL", &equations);
+        assert_eq!(equations.position_of("SHOVEL"), Position::new(5, 10));
     }
 }
