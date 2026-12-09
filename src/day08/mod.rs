@@ -4,7 +4,13 @@ mod password;
 
 fn part1(input: &str) -> String {
     let (seed, start, length) = parse_input(input);
-    Password::new(seed).extend_until_length(start + length).extract(start, length)
+    Password::new(seed).extract(start, length)
+}
+
+fn part2(input: &str) -> String {
+    let (seed, start, length) = parse_input(input);
+    let start = 100_000_000_000_000 + start;
+    Password::new(seed).extract(start, length)
 }
 
 fn parse_input(input: &str) -> (&str, usize, usize) {
@@ -29,6 +35,16 @@ mod tests {
     fn solves_part1() {
         let input = DailyInput::get(8);
         assert_eq!(part1(&input), "fhdfgshdrwgshqhd");
+    }
+    #[test]
+    fn solves_part2_example() {
+        assert_eq!(part2(EXAMPLE), "edebcaac");
+    }
+
+    #[test]
+    fn solves_part2() {
+        let input = DailyInput::get(8);
+        assert_eq!(part2(&input), "frwhsgfdqfrwgsdh");
     }
 
     const EXAMPLE: &str = "Seed: abcde
