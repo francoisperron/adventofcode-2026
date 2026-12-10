@@ -1,4 +1,5 @@
 use crate::day09::tile::Tile;
+use crate::day09::trace::Trace;
 use crate::toolbox::{Direction, Grid, Position};
 
 pub struct Board {
@@ -8,6 +9,15 @@ pub struct Board {
 impl Board {
     pub fn from(input: &str) -> Self {
         Self { grid: Grid::from(input) }
+    }
+
+    pub fn fully_deduce(mut self) -> Board {
+        let trace = Trace::from(&self.grid).solve();
+        for pos in self.grid.positions_of('.').collect::<Vec<_>>() {
+            let connections = trace.connections(pos);
+            self.grid.set_element_at(&pos, Tile::joining(connections[0], connections[1]).symbol());
+        }
+        self
     }
 
     pub fn deduce(mut self) -> Board {
