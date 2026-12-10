@@ -38,6 +38,12 @@ impl Position {
         Position::around_4().map(|d| Position::new(self.x + d.x, self.y + d.y)).into_iter()
     }
 
+    pub fn around_me_4_with_direction(&self) -> impl Iterator<Item = (Position, Direction)> {
+        [Direction::Up, Direction::Down, Direction::Left, Direction::Right]
+            .into_iter()
+            .map(move |d| (self.move_towards(&d), d))
+    }
+
     pub fn move_towards(&self, direction: &Direction) -> Position {
         match direction {
             Direction::Up => *self + Position::new(0, -1),
@@ -175,6 +181,18 @@ mod tests {
         assert_eq!(around[1], Position::new(1 - 1, 1));
         assert_eq!(around[2], Position::new(1 + 1, 1));
         assert_eq!(around[3], Position::new(1, 1 - 1));
+    }
+
+    #[test]
+    fn gets_4_position_with_direction_around() {
+        let p = Position::new(1, 1);
+        let around = p.around_me_4_with_direction().collect::<Vec<(Position, Direction)>>();
+
+        assert_eq!(around.len(), 4);
+        assert_eq!(around[0], (Position::new(1, 1 - 1), Direction::Up));
+        assert_eq!(around[1], (Position::new(1, 1 + 1), Direction::Down));
+        assert_eq!(around[2], (Position::new(1 - 1, 1), Direction::Left));
+        assert_eq!(around[3], (Position::new(1 + 1, 1), Direction::Right));
     }
 
     #[test]

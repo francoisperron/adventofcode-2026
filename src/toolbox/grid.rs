@@ -25,7 +25,11 @@ impl Grid {
         Grid { elements, max_x, max_y }
     }
 
-    pub fn element_at(&self, position: &Position) -> &char {
+    pub fn element_at(&self, position: &Position) -> Option<&char> {
+        self.elements.get(position)
+    }
+
+    pub fn element_at_or_default(&self, position: &Position) -> &char {
         self.elements.get(position).unwrap_or(&'.')
     }
 
@@ -34,7 +38,7 @@ impl Grid {
     }
 
     pub fn is_element_at_a(&self, position: &Position, element: char) -> bool {
-        self.element_at(position) == &element
+        self.element_at_or_default(position) == &element
     }
 
     pub fn position_of(&self, element: char) -> Option<Position> {
@@ -57,8 +61,8 @@ impl Grid {
     }
 
     pub fn swap_elements(&mut self, position1: &Position, position2: &Position) {
-        let element1 = *self.element_at(position1);
-        let element2 = *self.element_at(position2);
+        let element1 = *self.element_at_or_default(position1);
+        let element2 = *self.element_at_or_default(position2);
         self.set_element_at(position1, element2);
         self.set_element_at(position2, element1);
     }
@@ -67,7 +71,7 @@ impl Grid {
         (0..self.max_y)
             .map(|y| {
                 (0..self.max_x)
-                    .map(|x| self.element_at(&Position::new(x, y)).to_string())
+                    .map(|x| self.element_at_or_default(&Position::new(x, y)).to_string())
                     .collect::<Vec<_>>()
                     .join("")
             })
@@ -118,10 +122,10 @@ mod tests {
     fn gets_element_at_position() {
         let grid = Grid::from("ab\ncd");
 
-        assert_eq!(grid.element_at(&Position::new(0, 0)), &'a');
-        assert_eq!(grid.element_at(&Position::new(1, 0)), &'b');
-        assert_eq!(grid.element_at(&Position::new(0, 1)), &'c');
-        assert_eq!(grid.element_at(&Position::new(1, 1)), &'d');
+        assert_eq!(grid.element_at_or_default(&Position::new(0, 0)), &'a');
+        assert_eq!(grid.element_at_or_default(&Position::new(1, 0)), &'b');
+        assert_eq!(grid.element_at_or_default(&Position::new(0, 1)), &'c');
+        assert_eq!(grid.element_at_or_default(&Position::new(1, 1)), &'d');
     }
 
     #[test]
@@ -138,7 +142,7 @@ mod tests {
     fn gets_empty_when_element_not_found() {
         let grid = Grid::from("ab\ncd");
 
-        assert_eq!(grid.element_at(&Position::new(2, 2)), &'.');
+        assert_eq!(grid.element_at_or_default(&Position::new(2, 2)), &'.');
     }
 
     #[test]
@@ -172,8 +176,8 @@ mod tests {
         let mut grid = Grid::from("ab");
         grid.swap_elements(&Position::new(0, 0), &Position::new(1, 0));
 
-        assert_eq!(grid.element_at(&Position::new(0, 0)), &'b');
-        assert_eq!(grid.element_at(&Position::new(1, 0)), &'a');
+        assert_eq!(grid.element_at_or_default(&Position::new(0, 0)), &'b');
+        assert_eq!(grid.element_at_or_default(&Position::new(1, 0)), &'a');
     }
 
     #[test]
