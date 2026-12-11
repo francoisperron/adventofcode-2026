@@ -1,5 +1,4 @@
 #![allow(unused_imports)]
-
 pub mod daily;
 
 mod position;
@@ -16,3 +15,6 @@ pub use algo::bfs;
 
 mod xy;
 // pub use xy::XY;
+
+mod shortest_path;
+pub use shortest_path::shortest_path;
