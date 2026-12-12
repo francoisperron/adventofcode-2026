@@ -7,6 +7,7 @@ description = "Advent of code 2026"
 license = "MIT"
 
 [dependencies]
-ureq = "3.5.2"
+ureq = "3.6.0"
 itertools = "0.15.0"
 z3 = { version = "0.25.0", features = ["bundled"] }
+regex = "1.13.2"
