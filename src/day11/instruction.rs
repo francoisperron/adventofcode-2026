@@ -1,5 +1,6 @@
 use crate::day11::condition::Condition;
 use crate::day11::operation::Operation;
+use crate::day11::range::Range;
 use regex::regex;
 
 pub struct Instruction {
@@ -30,6 +31,18 @@ impl Instruction {
             return acc;
         }
         self.operation.run(acc)
+    }
+
+    pub fn execute_ranges(&self, ranges: &[Range]) -> Vec<Range> {
+        let new_ranges = ranges.iter().flat_map(|range| self.execute_range(range)).collect();
+        Range::merge(new_ranges)
+    }
+
+    fn execute_range(&self, range: &Range) -> Vec<Range> {
+        let executed = self.condition.as_range().intersect(&self.operation.run_range(range));
+        let ignored = self.condition.as_ignored_range().and_then(|i| range.intersect(&i));
+
+        [executed, ignored].into_iter().flatten().collect()
     }
 }
 

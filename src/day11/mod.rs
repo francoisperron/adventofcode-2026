@@ -1,11 +1,24 @@
 use crate::day11::instruction::Instruction;
+use crate::day11::range::Range;
 
 mod condition;
 mod instruction;
 mod operation;
+mod range;
 
 fn part1(input: &str) -> isize {
-    input.split("\n").map(Instruction::from).fold(2026, |acc, instruction| instruction.execute(acc))
+    input.split('\n').map(Instruction::from).fold(2026, |acc, instruction| instruction.execute(acc))
+}
+
+fn part2(input: &str) -> isize {
+    input
+        .split('\n')
+        .map(Instruction::from)
+        .rev()
+        .fold(vec![Range::new(2026, 2026)], |acc, instruction| instruction.execute_ranges(&acc))
+        .iter()
+        .map(Range::size)
+        .sum()
 }
 
 #[cfg(test)]
@@ -22,6 +35,17 @@ mod tests {
     fn solves_part1() {
         let input = DailyInput::get(11);
         assert_eq!(part1(&input), 1475537180);
+    }
+
+    #[test]
+    fn solves_part2_example() {
+        assert_eq!(part2(EXAMPLE), 40);
+    }
+
+    #[test]
+    fn solves_part2() {
+        let input = DailyInput::get(11);
+        assert_eq!(part2(&input), 126348086870458);
     }
 
     const EXAMPLE: &str = "acc = acc + 48 if acc < 460
