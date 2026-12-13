@@ -2,7 +2,7 @@ use crate::toolbox::Direction;
 use crate::toolbox::position::Position;
 use std::collections::{HashMap, HashSet};
 
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Grid {
     pub elements: HashMap<Position, char>,
     pub max_x: isize,

@@ -16,7 +16,7 @@ impl Region {
     pub fn take_shelter(&self) -> usize {
         self.robot_shelter_pairs
             .iter()
-            .map(|(robot, shelter)| shortest_path(&self.grid, *robot, *shelter))
+            .map(|(robot, shelter)| shortest_path(&self.grid, *robot, *shelter).unwrap())
             .sum()
     }
 }

@@ -2,7 +2,7 @@ use crate::toolbox::{Direction, Grid, Position};
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap};
 
-pub fn shortest_path(grid: &Grid, start: Position, end: Position) -> usize {
+pub fn shortest_path(grid: &Grid, start: Position, end: Position) -> Option<usize> {
     let mut to_visit = BinaryHeap::new();
     to_visit.push(Reverse((0, start)));
 
@@ -14,7 +14,7 @@ pub fn shortest_path(grid: &Grid, start: Position, end: Position) -> usize {
             continue;
         }
         if position == end {
-            return cost;
+            return Some(cost);
         }
 
         for new_dir in Direction::all() {
@@ -32,7 +32,7 @@ pub fn shortest_path(grid: &Grid, start: Position, end: Position) -> usize {
         }
     }
 
-    usize::MAX
+    None
 }
 
 #[cfg(test)]
@@ -43,27 +43,27 @@ mod tests {
     fn finds_direct_path() {
         let grid = Grid::from("@..S");
 
-        assert_eq!(shortest_path(&grid, Position::new(0, 0), Position::new(3, 0)), 3);
+        assert_eq!(shortest_path(&grid, Position::new(0, 0), Position::new(3, 0)), Some(3));
     }
 
     #[test]
     fn finds_shortest_path_around_walls() {
         let grid = Grid::from(".....\n.###.\n.#...\n.###.\n.....");
 
-        assert_eq!(shortest_path(&grid, Position::new(0, 1), Position::new(4, 1)), 6);
+        assert_eq!(shortest_path(&grid, Position::new(0, 1), Position::new(4, 1)), Some(6));
     }
 
     #[test]
     fn returns_zero_when_start_is_destination() {
         let grid = Grid::from("@");
 
-        assert_eq!(shortest_path(&grid, Position::new(0, 0), Position::new(0, 0)), 0);
+        assert_eq!(shortest_path(&grid, Position::new(0, 0), Position::new(0, 0)), Some(0));
     }
 
     #[test]
-    fn returns_max_when_destination_is_unreachable() {
+    fn returns_nove_when_destination_is_unreachable() {
         let grid = Grid::from("@#S");
 
-        assert_eq!(shortest_path(&grid, Position::new(0, 0), Position::new(2, 0)), usize::MAX);
+        assert_eq!(shortest_path(&grid, Position::new(0, 0), Position::new(2, 0)), None);
     }
 }
